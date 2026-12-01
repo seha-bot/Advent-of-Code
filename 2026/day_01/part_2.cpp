@@ -1,13 +1,9 @@
-#include <cstdio>
-#include <cstdlib>
-
 import std;
 
 int main() {
   std::ifstream in("input.txt");
   if (!in) {
-    std::println(stderr, "Can't open input.txt");
-    return EXIT_FAILURE;
+    throw std::runtime_error("Can't open input.txt");
   }
 
   std::vector<int> freqs(1000);
