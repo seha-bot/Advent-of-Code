@@ -1,16 +1,11 @@
 import std;
 
 int main() {
-  std::ifstream in("input.txt");
-  if (!in) {
-    throw std::runtime_error("Can't open input.txt");
-  }
-
   std::vector<int> freqs(1000);
   while (true) {
     int x;
-    in >> x;
-    if (!in) {
+    std::cin >> x;
+    if (not std::cin) {
       break;
     }
     freqs[x] += 1;
