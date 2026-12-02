@@ -29,7 +29,7 @@ int main() {
   }
 
   int prev = 0, steps = 0;
-  for (char c : "rvbgyo") {
+  for (char c : {'r', 'v', 'b', 'g', 'y', 'o'}) {
     if (freqs[c] != 0) {
       steps += (freqs[c] - 1) * 6;
       steps += (id(c) - prev + 5) % 6 + 1;
