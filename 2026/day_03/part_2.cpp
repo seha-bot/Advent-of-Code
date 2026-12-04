@@ -1,65 +1,42 @@
 import std;
 
 int main() {
-  std::vector<std::pair<int, int>> coords;
-  for (int y = 0;; ++y) {
+  std::vector<std::string> mtx;
+  while (true) {
     std::string row;
     std::getline(std::cin, row);
     if (not std::cin) {
       break;
     }
-    for (int x = 0; x < row.size(); ++x) {
-      if (row[x] == '#') {
-        coords.push_back({x, y});
-      }
-    }
+    mtx.push_back(std::move(row));
   }
 
-  auto dist = [](std::pair<int, int> a, std::pair<int, int> b) {
-    return std::abs(a.first - b.first) + std::abs(a.second - b.second);
-  };
-
-  auto const ds = [&coords, &dist] {
-    std::map<std::pair<int, int>, std::vector<int>> ds;
-    for (int i = 0; i < coords.size(); ++i) {
-      for (int j = i + 1; j < coords.size(); ++j) {
-        int const d = dist(coords[i], coords[j]);
-        ds[{d, i}].push_back(j);
-      }
-    }
-    return ds;
-  }();
-
   int cnt = 0;
-  for (int i = 0; i < coords.size(); ++i) {
-    for (int j = i + 1; j < coords.size(); ++j) {
-      int const dist_ij = dist(coords[i], coords[j]);
+  for (int i = 0; i < mtx.size(); ++i) {
+    for (int j = 0; j < mtx[i].size(); ++j) {
+      if (mtx[i][j] == '#') {
+        for (int k = i; k < mtx.size(); ++k) {
+          for (int l = j + 1; l < mtx[k].size(); ++l) {
+            if (mtx[k][l] == '#') {
+              int x1 = l, x0 = j;
+              int y1 = k, y0 = i;
+              int dx = x1 - x0;
+              int dy = y1 - y0;
 
-      auto it1 = ds.find({dist_ij, i});
-      if (it1 == ds.end()) {
-        continue;
-      }
+              int x3 = x1 - dy;
+              int y3 = y1 + dx;
+              int x2 = x0 - dy;
+              int y2 = y0 + dx;
 
-      for (int k : it1->second) {
-        if (k <= j) {
-          continue;
-        }
-        int const ldist_jk = dist(coords[j], coords[k]);
+              if (x3 < 0 or x3 >= mtx[i].size() or y3 < 0 or y3 >= mtx.size() or
+                  x2 < 0 or x2 >= mtx[i].size() or y2 < 0 or y2 >= mtx.size()) {
+                continue;
+              }
 
-        auto it2 = ds.find({ldist_jk, i});
-        if (it2 == ds.end()) {
-          continue;
-        }
-
-        for (int l : it2->second) {
-          if (l <= k) {
-            continue;
-          }
-
-          if (dist_ij == dist(coords[j], coords[l]) and
-              dist_ij == dist(coords[k], coords[l])) {
-            std::println("found {} {} {} {} {}", i, j, k, l, dist_ij);
-            cnt += 1;
+              if (mtx[y3][x3] == '#' and mtx[y2][x2] == '#') {
+                cnt += 1;
+              }
+            }
           }
         }
       }
