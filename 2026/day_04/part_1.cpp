@@ -12,24 +12,24 @@ int main() {
 
     int summy = 0;
     for (int i = 1;; ++i) {
-      std::string s = row;
-
-      for (int j = 0; j < i; ++j) {
-        for (int k = j + i; k < s.size(); k += i) {
-          if (s[j] == '?' and s[k] == '?') {
-          } else if (s[j] == '?') {
-            s[j] = s[k];
-          } else if (s[k] == '?') {
-            s[k] = s[j];
-          }
-          if (s[j] != s[k]) {
-            goto next;
+      bool is_done = [&] {
+        for (int j = 0; j < i; ++j) {
+          char sj = row[j];
+          for (int k = j + i; k < row.size(); k += i) {
+            if (sj == '?' and row[k] != '?') {
+              sj = row[k];
+            } else if (row[k] != '?' and sj != row[k]) {
+              return false;
+            }
           }
         }
+        summy += i;
+        return true;
+      }();
+
+      if (is_done) {
+        break;
       }
-      summy += i;
-      break;
-    next:
     }
 
     std::println("for {}, got {}", row, summy);
