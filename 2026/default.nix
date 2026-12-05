@@ -1,6 +1,6 @@
 let
   sources = import ./npins;
-  pkgs = import sources.nixpkgs {};
+  pkgs = import sources.nixpkgs { };
 in
 pkgs.stdenv.mkDerivation {
   name = "advent2026";
