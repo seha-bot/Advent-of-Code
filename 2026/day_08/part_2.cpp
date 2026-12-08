@@ -5,15 +5,11 @@ std::int64_t fuck(std::int64_t n, std::int64_t i) {
     std::int64_t s = 0, e = 10'000'000'000;
     while (s < e) {
       std::int64_t m = s + (e - s) / 2;
-      if (m * (m + 1) / 2 < i - n) {
+      if (m * (m + 1) / 2 + m < i - n) {
         s = m + 1;
       } else {
         e = m;
       }
-    }
-
-    if (s * (s + 1) / 2 > i - n) {
-      s -= 1;
     }
 
     std::int64_t s_i = i - n - s * (s + 1) / 2;
