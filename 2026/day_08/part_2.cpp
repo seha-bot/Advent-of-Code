@@ -2,7 +2,7 @@ import std;
 
 std::int64_t fuck(std::int64_t n, std::int64_t i) {
   while (i >= n) {
-    std::int64_t s = 0, e = 10'000'000'000;
+    std::int64_t s = 0, e = static_cast<std::int64_t>(1) << 31;
     while (s < e) {
       std::int64_t m = s + (e - s) / 2;
       if (m * (m + 1) / 2 + m < i - n) {
