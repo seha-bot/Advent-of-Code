@@ -14,7 +14,7 @@ int main() {
     bool is_add;
     long long x;
 
-    auto apply = [&]() {
+    auto apply = [&] {
       if (is_add) {
         acc += x;
       } else {
