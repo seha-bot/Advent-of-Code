@@ -6,7 +6,8 @@ struct Operation {
 };
 
 struct Range {
-  long long start, end;
+  long long start;
+  mutable long long end;
 };
 
 struct Ranges {
@@ -14,68 +15,29 @@ struct Ranges {
     if (not(start <= end)) {
       return;
     }
-    // std::println("DEBUG: adding [{}..{}]", start, end);
-    // std::print("BEFORE: ");
-    // print();
 
-    {
-      bool did_insert = false;
-      for (int i = m_data.size() - 1; i >= 0; --i) {
-        if (m_data[i].start <= start) {
-          m_data.insert(m_data.begin() + i + 1, Range{start, end});
-          did_insert = true;
-          break;
-        }
-      }
-      if (not did_insert) {
-        m_data.insert(m_data.begin(), Range{start, end});
-      }
+    auto it = m_data.insert(Range{start, end}).first;
+    if (it == m_data.begin()) {
+      ++it;
     }
 
-    // std::print("MIDDLE: ");
-    // print();
-
-    for (int i = 1; i < m_data.size(); ++i) {
-      if (not(m_data[i - 1].end + 1 < m_data[i].start)) {
-        m_data[i - 1].end = std::max(m_data[i].end, m_data[i - 1].end);
-        m_data.erase(m_data.begin() + i);
-        --i;
-      }
-    }
-
-    // std::print("AFTER: ");
-    // print();
-
-    for (int i = 0; i < m_data.size(); ++i) {
-      if (not(m_data[i].start <= m_data[i].end)) {
-        throw "";
-      }
-    }
-    for (int i = 1; i < m_data.size(); ++i) {
-      if (not(m_data[i - 1].start < m_data[i].start)) {
-        throw "";
-      }
-    }
-    for (int i = 1; i < m_data.size(); ++i) {
-      if (not(m_data[i - 1].end < m_data[i].end)) {
-        throw "";
-      }
-    }
-    for (int i = 1; i < m_data.size(); ++i) {
-      if (not(m_data[i - 1].end + 1 < m_data[i].start)) {
-        throw "";
+    while (it != m_data.end()) {
+      auto const prev = std::prev(it);
+      if (not(prev->end + 1 < it->start)) {
+        prev->end = std::max(it->end, prev->end);
+        it = m_data.erase(it);
+      } else {
+        break;
       }
     }
   }
 
-  // void print() const {
-  //   for (auto [s, e] : m_data) {
-  //     std::print("[{}..{}] ", s, e);
-  //   }
-  //   std::println();
-  // }
-
-  std::vector<Range> m_data;
+  struct Comp {
+    static bool operator()(Range const &a, Range const &b) {
+      return a.start < b.start;
+    }
+  };
+  std::set<Range, Comp> m_data;
 };
 
 int main() {
@@ -125,18 +87,8 @@ int main() {
 
   Ranges ranges;
   ranges.add(2026, 2026);
-
-  // ranges.add(1544, 1544);
-  // ranges.add(1547, 1548);
-  // ranges.add(1555, 1556);
-
-  // ranges.add(1561, 1562);
-  // return 0;
-
-  // int fuck = operations.size();
   for (auto operation : operations | std::views::reverse) {
     Ranges new_ranges;
-    // std::println("{}. OP", fuck--);
     if (operation.is_conditional) {
       for (auto range : ranges.m_data) {
         auto [s, e] = range;
@@ -157,18 +109,17 @@ int main() {
         auto [s, e] = range;
         auto s1 = apply(s, operation.is_add, operation.x);
         auto e1 = apply(e, operation.is_add, operation.x);
-        new_ranges.add(std::min(s1, e1), std::max(s1, e1));
+        new_ranges.m_data.insert(Range{std::min(s1, e1), std::max(s1, e1)});
       }
     }
     ranges = std::move(new_ranges);
 
-    std::println("{}", ranges.m_data.size());
+    // std::println("{}", ranges.m_data.size());
   }
 
   long long cnt = 0;
   for (auto [s, e] : ranges.m_data) {
-    // std::print("[{}..{}] ", s, e);
     cnt += e - s + 1;
   }
-  std::println("\n{}", cnt);
+  std::println("{}", cnt);
 }
